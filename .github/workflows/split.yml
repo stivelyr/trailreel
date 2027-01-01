@@ -1,0 +1,33 @@
+name: Split source
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,os,pathlib
+          src=pathlib.Path('TrailReel-Tambah-5LayoutTema.html')
+          s=src.read_text()
+          css=re.findall(r'<style[^>]*>(.*?)</style>',s,re.S|re.I)
+          js=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>',s,re.S|re.I)
+          assert css and js,(len(css),len(js))
+          pathlib.Path('assets').mkdir(exist_ok=True)
+          pathlib.Path('assets/style.css').write_text('\n'.join(css))
+          pathlib.Path('assets/app.js').write_text('\n;\n'.join(js))
+          s=re.sub(r'<style[^>]*>.*?</style>','<link rel="stylesheet" href="assets/style.css">',s,count=1,flags=re.S|re.I)
+          s=re.sub(r'<style[^>]*>.*?</style>','',s,flags=re.S|re.I)
+          s=re.sub(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>','<script src="assets/app.js"></script>',s,count=1,flags=re.S|re.I)
+          s=re.sub(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>','',s,flags=re.S|re.I)
+          pathlib.Path('index.html').write_text(s)
+          src.unlink()
+          os.remove('.github/workflows/split.yml')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m "Split TrailReel into index, CSS and JS"
+          git push
