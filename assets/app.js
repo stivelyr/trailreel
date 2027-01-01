@@ -1,36 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Trailreel — turn your Timeline into a travel video</title>
-<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
-<style>:root{--bg:#0a1020;--card:#151e33;--mute:#8d9ab8;--hot:#ff4d6d}*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0 auto;max-width:480px;height:100dvh;overflow:hidden;background:var(--bg);color:#fff;font:15px 'Bricolage Grotesque',system-ui}
-button,select,input{font:inherit;color:#fff;background:var(--card);border:1px solid #2a3654;border-radius:12px;padding:10px}button{cursor:pointer;font-weight:600}:disabled{opacity:.45}:focus-visible{outline:3px solid var(--hot)}
-.hot{background:var(--hot);border-color:var(--hot)}.scr{display:none;height:100%;flex-direction:column;padding:16px;gap:12px}
-body[data-screen=load] #load,body[data-screen=home] #home,body[data-screen=tpl] #tpl,body[data-screen=edit] #edit{display:flex}
-#home{justify-content:center;text-align:center}h1{font-size:64px;margin:0;letter-spacing:-2px}h2{margin:0}p{color:var(--mute);margin:0}
-#home svg{width:100%;height:200px}#home path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:900;animation:go 3s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px currentColor);stroke:currentColor}@keyframes go{from{stroke-dashoffset:900}}@media(prefers-reduced-motion:reduce){#home path{animation:none}}
-#drop{display:block;padding:18px;border-radius:16px;font-weight:800;font-size:18px;cursor:pointer}#file{position:absolute;opacity:0;width:1px}
-#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:auto}#grid button{height:180px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}#grid svg{width:100%;height:120px;fill:none;stroke-width:4;stroke-linecap:round}
-header,.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#stage{flex:1;min-height:0;display:flex;justify-content:center}canvas{height:100%;max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:14px}#seek{flex:1;accent-color:var(--hot);padding:0}#s{font-size:13px;text-align:center}
-.tab{display:none;min-height:104px;flex-direction:column;justify-content:center;gap:8px}.tab.on{display:flex}.tab select,.tab input{width:100%}
-.chips{display:flex;gap:8px;overflow-x:auto}.chips button{flex:1 0 76px;height:68px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px}.chips button:before{content:"";width:100%;height:24px;border-radius:6px;margin-bottom:4px;background:var(--sw,#2a3654)}.chips button[aria-pressed=true]{border:2px solid var(--hot)}
-[data-v=card]{--sw:linear-gradient(#2a3654 30%,#0000 30% 60%,#fff8 60%)}[data-v=minimal]{--sw:linear-gradient(#fff8 20%,#2a3654 20%)}[data-v=poster]{--sw:linear-gradient(#2a3654 50%,var(--hot) 50%)}
-[data-v=recap]{--sw:linear-gradient(90deg,#3b1cff 33%,#ff4d6d 33% 66%,#d4ff3f 66%)}[data-v=dark]{--sw:#223049}[data-v=positron]{--sw:#dfe3e6}[data-v=liberty]{--sw:linear-gradient(90deg,#bfe0a8,#a8d0f0)}[data-v=bright]{--sw:linear-gradient(90deg,#f6d98b,#9ecdf5)}
-[data-v=neon]{--sw:linear-gradient(90deg,#4df3ff,#ff4d8d,#ffd23f)}[data-v=sunset]{--sw:linear-gradient(90deg,#ff5e5b,#ffd23f)}[data-v=ocean]{--sw:linear-gradient(90deg,#00e5ff,#4361ee)}[data-v=mono]{--sw:#ff3b6b}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}nav button[aria-selected=true]{background:#fff;color:#0a1020}
-#sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:auto;background:#101830;border-radius:22px 22px 0 0;padding:18px;display:grid;gap:8px;box-shadow:0 -20px 60px #000c}#load{justify-content:center;text-align:center}#slide{height:58vh;align-self:center;border-radius:18px;transition:opacity .35s}progress{width:100%;height:10px;accent-color:var(--hot)}.tab{max-height:210px;overflow:auto}.chips{flex:none}</style>
-<body data-screen=home>
-<main class=scr id=home><h1>Trailreel</h1><p>Your journeys, as a video.</p><svg viewBox="0 0 400 200" style="color:#4df3ff"><path d="M10 150 C70 150 60 60 130 70 S200 170 260 110 300 30 390 40"/><path style="color:#ff4d8d" d="M20 40 C100 30 120 160 220 150 S330 120 380 170"/></svg>
-<label id=drop class=hot>Import Timeline<input type=file id=file></label><p>Your JSON file is processed on this device.</p></main>
-<section class=scr id=load><h2 id=lt>Building your preview</h2><img id=slide alt="Preview of your recap" hidden><progress id=bar max=100 value=0></progress><p id=ls role=status></p><button class=hot id=next hidden>Choose a template</button><button id=again hidden>Try another file</button></section>
-<section class=scr id=tpl><h2>Choose a template</h2><p>You can change everything later.</p><div id=grid></div></section>
-<section class=scr id=edit><header><button id=back>‹ Templates</button><button class=hot id=open>Export</button></header>
-<div id=stage><canvas id=c width=1080 height=1920></canvas></div><div class=bar><button id=play aria-label=Play>▶</button><input type=range id=seek min=0 value=0 aria-label="Video position"></div><p id=s role=status></p>
-<div class="tab on"><select id=mode><option value=0>All time<option value=4>By year<option value=7>By month<option value=10>By day</select><select id=key hidden></select></div><div class=tab><input id=title value="My Journeys" maxlength=28 aria-label=Title><select id=layout><option value=card>Card<option value=minimal>Minimal<option value=poster>Poster<option value=porthole>Porthole<option value=postcard>Postcard<option value=dash>Gauge<option value=film>Film<option value=big>Big type<option value=recap>Recap</select><label id=sk>Recap design<select id=skin><option value=pop>Kinetic<option value=ticket>Boarding pass<option value=synth>Synthwave<option value=orbit>Orbit<option value=news>Newspaper</select></label></div><div class=tab><select id=style><option value=dark>Dark<option value=positron>Light<option value=liberty>Color<option value=bright>Bright<option value="positron|sepia(.85) contrast(1.1)">Vintage<option value="positron|invert(1) sepia(1) saturate(4) hue-rotate(175deg)">Blueprint<option value="dark|grayscale(1) contrast(1.5)">Noir</select></div><div class=tab><select id=pal><option value=neon>Neon<option value=sunset>Sunset<option value=ocean>Ocean<option value=mono>Mono</select></div>
-<div class=tab><select id=trail><option value=glow>Glow<option value=road>Road<option value=dash>Marching<option value=dots>Breadcrumbs<option value=comet>Comet<option value=sketch>Sketch<option value=ribbon>Ribbon 3D</select></div>
-<nav><button aria-selected=true>Time</button><button>Layout</button><button>Map</button><button>Color</button><button>Trail</button></nav></section>
-<div id=sheet hidden><div class=bar><h2>Export</h2><button id=close>Close</button></div><div class=bar><label>Duration <select id=dur><option>15<option selected>30<option>60</select></label><label>FPS <select id=fps><option>30<option selected>60</select></label></div>
-<button class=hot data-x=mp4>MP4 video</button><button data-x=png>PNG with map</button><button data-x=alpha>Transparent PNG</button><button data-x=jpg>JPEG</button><p id=s2></p></div>
-<script>
+
 const $=id=>document.getElementById(id),W=1080,H=1920,c=$('c'),x=c.getContext('2d');
 const PAL={neon:['#4df3ff','#ff4d8d','#ffd23f','#6dff6d','#b77bff','#ff8a3d'],sunset:['#ff5e5b','#ff9f1c','#ffd23f','#f72585','#b5179e'],ocean:['#00e5ff','#4895ef','#4361ee','#2ec4b6','#80ffdb'],mono:['#ff3b6b']};
 let ALL=[],T=[],CAM=[],map,N=0,total=0,days=0,job=0,busy=false;
@@ -173,9 +141,9 @@ for(const[name,l,m,pl,sk='pop',tr='glow']of[['Neon Night','card','dark','neon'],
 const tabs=[...document.querySelectorAll('nav button')];tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((t,j)=>t.setAttribute('aria-selected',i==j));document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',i==j))});
 $('back').onclick=()=>{job++;show('tpl')};$('open').onclick=()=>{job++;$('sheet').hidden=false};$('close').onclick=()=>$('sheet').hidden=true;
 $('seek').oninput=()=>{job++;if(!map||busy)return;const f=+$('seek').value;move(f);draw(f)};
-</script>
 
-<script>
+;
+
 /* Tambahan 5 layout tema (Satelit Klasik, Dark Dashboard, Terang Rail, Neon HUD, Vintage Tiket).
    Blok ini murni penambahan: tidak mengubah fitur, template, teks, atau perilaku yang sudah ada. */
 (function(){
@@ -299,4 +267,3 @@ draw=function(f,alpha){
  put2('OpenFreeMap © OpenMapTiles · Data © OpenStreetMap contributors',W/2,1906,20,th.muted,'center',400);
 };
 })();
-</script>
