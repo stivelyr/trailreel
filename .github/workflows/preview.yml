@@ -1,0 +1,51 @@
+name: preview
+on:
+  push:
+    paths: ['.github/workflows/preview.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git mv assets/preview-styles_2_clm1.png assets/preview-styles.png
+          git mv assets/b9fdaeda7878ef623fda03077d41704ad1debffb5aa125fe5478f72447700632.mp4 assets/preview-recap-wrapped.mp4
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('README.md'); s=p.read_text()
+          block='''
+          More TrailReel styles at a glance:
+
+          ![TrailReel style previews](assets/preview-styles.png)
+
+          ### Recap / Wrapped preview
+
+          A short demo of the Recap / Wrapped style, summarising a journey as a vertical video:
+
+          <video controls width="360" src="assets/preview-recap-wrapped.mp4"></video>
+
+          [Watch the Recap / Wrapped preview video](assets/preview-recap-wrapped.mp4)
+          '''
+          lines=s.split('\n'); out=[]; done=False
+          for ln in lines:
+              out.append(ln)
+              if not done and 'preview-layouts.jpg' in ln and ln.strip().startswith('!['):
+                  out.append(block); done=True
+          s='\n'.join(out)
+          lines=s.split('\n'); out=[]; done=False
+          for ln in lines:
+              out.append(ln)
+              if not done and ln.strip().startswith('- `assets/preview-layouts.jpg`'):
+                  out.append('- `assets/preview-styles.png` - additional style previews embedded in this README.')
+                  out.append('- `assets/preview-recap-wrapped.mp4` - Recap / Wrapped demo video embedded in this README.')
+                  done=True
+          p.write_text('\n'.join(out))
+          PY
+          rm .github/workflows/preview.yml
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m "Embed styles preview and Recap/Wrapped demo in README"
+          git push
