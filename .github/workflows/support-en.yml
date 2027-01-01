@@ -1,0 +1,24 @@
+name: English support buttons
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import os,pathlib
+          for name in ('index.html','README.md'):
+            p=pathlib.Path(name);s=p.read_text()
+            assert 'Dukung Saya di Trakteer' in s and 'Dukung di Ko-fi' in s,name
+            s=s.replace('Dukung Saya di Trakteer','Support me on Trakteer').replace('Dukung di Ko-fi','Support me on Ko-fi')
+            p.write_text(s)
+          os.remove('.github/workflows/support-en.yml')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m "Use English support button labels"
+          git push
