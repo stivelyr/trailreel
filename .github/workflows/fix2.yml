@@ -40,7 +40,7 @@ jobs:
           rep(r"\$\('play'\)\.onclick=.*?const save=", r"""$('play').onclick=()=>{if(!CAM.length||!map)return;const id=++job,fps=+$('fps').value;let to,last=-1;const step=async now=>{if(id!=job)return;to??=now;const f=Math.min(N-1,Math.floor((now-to)*fps/1000));if(f!=last){last=f;move(f);await new Promise(r=>{let d=false;const fin=()=>{if(!d){d=true;r()}};map.once('render',fin);setTimeout(fin,120)});if(id!=job)return;draw(f);$('seek').value=f}if(f<N-1)requestAnimationFrame(step)};requestAnimationFrame(step)};
           const save=""", flags=re.S)
           # Seek: same sync
-          rep(r"\$\('seek'\)\.oninput=.*?;", r"$('seek').oninput=()=>{job++;if(!map||busy)return;const f=+$('seek').value;move(f);let d=false;const fin=()=>{if(!d){d=true;draw(f)}};map.once('render',fin);setTimeout(fin,120)};")
+          rep(r"\$\('seek'\)\.oninput=\(\)=>\{job\+\+;if\(!map\|\|busy\)return;const f=\+\$\('seek'\)\.value;move\(f\);draw\(f\)\};", r"$('seek').oninput=()=>{job++;if(!map||busy)return;const f=+$('seek').value;move(f);let d=false;const fin=()=>{if(!d){d=true;draw(f)}};map.once('render',fin);setTimeout(fin,120)};")
           # Export: skip map jump/redraw when camera unchanged; deeper encoder queue
           js=js.replace('while(enc.encodeQueueSize>4)','while(enc.encodeQueueSize>10)')
           rep(r"map\.jumpTo\(view\(CAM\[f\]\)\);if\(!map\.areTilesLoaded\(\)\)await idle\(\);map\.redraw\(\);draw\(f\);", r"{const cam=CAM[f],lc=window._lc;if(!lc||Math.abs(lc[0]-cam[0])>1e-9||Math.abs(lc[1]-cam[1])>1e-9||Math.abs(lc[2]-cam[2])>1e-9||!map.areTilesLoaded()){map.jumpTo(view(cam));if(!map.areTilesLoaded())await idle();map.redraw();window._lc=cam}draw(f)}")
