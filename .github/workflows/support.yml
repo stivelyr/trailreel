@@ -1,0 +1,29 @@
+name: Add support buttons
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import os,pathlib
+          embed="""<script type='text/javascript' src='https://edge-cdn.trakteer.id/js/embed/trbtn.min.js?v=14-05-2025'></script><script type='text/javascript'>(function(){var trbtnId=trbtn.init('Dukung Saya di Trakteer','#be1e2d','https://trakteer.id/stivelyr','https://edge-cdn.trakteer.id/images/embed/trbtn-icon.png?v=14-05-2025','40');trbtn.draw(trbtnId);})();</script>"""
+          ko='<a href="https://ko-fi.com/stively" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:#ff5e5b;color:#fff;font:700 14px system-ui;text-decoration:none">Dukung di Ko-fi</a>'
+          bar='<div style="display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;flex-wrap:wrap">'+embed+ko+'</div>'
+          p=pathlib.Path('index.html');s=p.read_text()
+          assert 'trakteer.id/stivelyr' not in s and '<body data-screen=home>' in s
+          p.write_text(s.replace('<body data-screen=home>','<body data-screen=home>\n'+bar,1))
+          r=pathlib.Path('README.md');t=r.read_text()
+          line='[![Dukung Saya di Trakteer](https://edge-cdn.trakteer.id/images/embed/trbtn-icon.png?v=14-05-2025) **Dukung Saya di Trakteer**](https://trakteer.id/stivelyr) · [**Dukung di Ko-fi**](https://ko-fi.com/stively)\n\n'
+          assert 'ko-fi.com/stively' not in t
+          r.write_text(line+t)
+          os.remove('.github/workflows/support.yml')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m "Add Trakteer and Ko-fi support buttons"
+          git push
