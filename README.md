@@ -1,4 +1,4 @@
-[![Dukung Saya di Trakteer](https://edge-cdn.trakteer.id/images/embed/trbtn-icon.png?v=14-05-2025) **Dukung Saya di Trakteer**](https://trakteer.id/stivelyr) · [**Dukung di Ko-fi**](https://ko-fi.com/stively)
+[![Support me on Trakteer](https://edge-cdn.trakteer.id/images/embed/trbtn-icon.png?v=14-05-2025) **Support me on Trakteer**](https://trakteer.id/stivelyr) · [**Support me on Ko-fi**](https://ko-fi.com/stively)
 
 # TrailReel
 
