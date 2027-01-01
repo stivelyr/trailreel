@@ -1,0 +1,33 @@
+name: cat
+on:
+  push:
+    paths: ['.github/workflows/cat.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib
+          a=pathlib.Path('assets/app.js'); js=a.read_text()
+          if 'tplcats' not in js:
+              js+=r'''
+          /* Template picker categories: Map vs Recap. */
+          (()=>{const grid=document.getElementById('grid');if(!grid)return;const recap=/recap|boarding|wrapped|synthwave|orbit|newspaper|kinetic/i;const cards=[...grid.children];let nMap=0,nRecap=0;cards.forEach(b=>{const cat=recap.test(b.textContent)?'recap':'map';b.dataset.cat=cat;cat=='recap'?nRecap++:nMap++;const s=document.createElement('span');s.className='catbadge '+cat;s.textContent=cat=='recap'?'RECAP':'MAP';b.append(s)});cards.sort((x,y)=>(x.dataset.cat==y.dataset.cat?0:x.dataset.cat=='map'?-1:1)).forEach(b=>grid.append(b));const bar=document.createElement('div');bar.className='tplcats';bar.setAttribute('role','tablist');[['all','All ('+cards.length+')'],['map','Map ('+nMap+')'],['recap','Recap ('+nRecap+')']].forEach(([v,label],i)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.dataset.cat=v;if(!i)btn.classList.add('on');btn.onclick=()=>{bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==btn));cards.forEach(c=>c.style.display=v=='all'||c.dataset.cat==v?'':'none')};bar.append(btn)});grid.before(bar)})();
+          '''
+              a.write_text(js)
+          c=pathlib.Path('assets/style.css'); css=c.read_text()
+          if '.tplcats' not in css:
+              css+='\n.tplcats{display:flex;gap:8px;justify-content:center;margin:14px auto;max-width:520px}.tplcats button{flex:1;padding:11px;border-radius:999px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font:700 15px system-ui;cursor:pointer}.tplcats button.on{background:#ff4d6d;border-color:#ff4d6d;color:#fff}#grid button{position:relative}.catbadge{position:absolute;top:16px;left:16px;padding:3px 9px;border-radius:999px;font:800 11px system-ui;letter-spacing:.08em;color:#fff;background:rgba(2,132,199,.92)}.catbadge.recap{background:rgba(219,39,119,.94)}\n'
+              c.write_text(css)
+          PY
+          node --check assets/app.js
+          rm .github/workflows/cat.yml
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m "Categorise template picker into Map and Recap"
+          git push
