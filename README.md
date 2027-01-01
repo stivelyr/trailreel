@@ -1,38 +1,37 @@
-[![Support me on Trakteer](https://edge-cdn.trakteer.id/images/embed/trbtn-icon.png?v=14-05-2025) **Support me on Trakteer**](https://trakteer.id/stivelyr) · [**Support me on Ko-fi**](https://ko-fi.com/stively)
+<p><a href="https://trakteer.id/stivelyr"><img src="https://edge-cdn.trakteer.id/images/embed/trbtn-icon.png?v=14-05-2025" width="20" height="20" alt=""> <strong>Support me on Trakteer</strong></a> &nbsp;·&nbsp; <a href="https://ko-fi.com/stively"><strong>Support me on Ko-fi</strong></a></p>
 
 # TrailReel
 
-TrailReel mengubah data Timeline perjalanan menjadi video vertikal (reel) dengan peta, jejak rute, jarak, dan statistik perjalanan — langsung di browser, tanpa instalasi.
+TrailReel turns your travel Timeline data into a vertical video (reel) with a map, route trails, distance, and trip statistics — right in your browser, with nothing to install.
 
 ## Live
 
 - Cloudflare Pages: https://trailreel.pages.dev/
-- GitHub Pages: https://stivelyr.github.io/trailreel/
 
-## Cara pakai
+## How to use
 
-1. Buka salah satu link live di atas.
-2. Ketuk **Import Timeline** lalu pilih file JSON Timeline (mis. ekspor Google Maps Timeline) dari perangkatmu. File juga bisa diseret dan dilepas ke halaman.
-3. Tunggu pratinjau selesai dibangun, lalu pilih template.
-4. Atur rentang waktu, layout, gaya peta, warna, jejak rute, judul, durasi, dan FPS di editor. Gunakan tombol putar dan penggeser untuk memeriksa hasil.
-5. Ketuk **Export** dan pilih format keluaran.
+1. Open the live link above.
+2. Tap **Import Timeline** and choose a Timeline JSON file (e.g. a Google Maps Timeline export) from your device. You can also drag and drop the file onto the page.
+3. Wait for the preview to build, then pick a template.
+4. Adjust the time range, layout, map style, colours, route trail, title, duration, and FPS in the editor. Use the play button and scrubber to check the result.
+5. Tap **Export** and choose an output format.
 
-## Template & layout
+## Templates & layouts
 
-TrailReel menyediakan beragam template siap pakai serta pilihan layout, tema/skin, gaya peta, dan palet warna yang bisa dikombinasikan. Versi terbaru menambahkan **5 layout/tema baru**, di samping layout yang sudah ada seperti card, minimal, poster, dan recap statistik perjalanan.
+TrailReel includes ready-made templates plus mix-and-match layouts, themes/skins, map styles, and colour palettes. The latest version adds **5 new layouts/themes**, alongside existing layouts such as card, minimal, poster, and trip-statistics recap.
 
-## Ekspor video
+## Exporting video
 
-Dari panel **Export** kamu bisa mengunduh hasil akhir, antara lain sebagai video MP4 vertikal 1080×1920, serta gambar PNG (termasuk varian dengan peta / latar transparan bila tersedia di browsermu). Ekspor video memakai kemampuan encoding browser, jadi ketersediaannya bergantung pada browser yang digunakan.
+From the **Export** panel you can download the finished result, including a 1080×1920 vertical MP4 video and PNG images (including map / transparent-background variants where your browser supports them). Video export uses your browser's encoding capabilities, so availability depends on the browser you use.
 
-## Privasi
+## Privacy
 
-File Timeline diproses **secara lokal di perangkatmu** — data perjalananmu tidak diunggah ke server TrailReel. Halaman hanya memuat aset statis serta ubin/gaya peta dari penyedia peta untuk menggambar pratinjau.
+Your Timeline file is processed **locally on your device** — your travel data is not uploaded to a TrailReel server. The page only loads static assets plus map tiles/styles from the map provider to draw the preview.
 
-## Struktur sumber
+## Source structure
 
-- `index.html` — struktur halaman
-- `assets/style.css` — gaya tampilan
-- `assets/app.js` — logika aplikasi
+- `index.html` — page structure
+- `assets/style.css` — styling
+- `assets/app.js` — application logic
 
-Situs statis ini dapat di-host apa adanya, mis. di GitHub Pages (branch `main`, folder root) atau Cloudflare Pages.
+This static site is hosted on Cloudflare Pages.
