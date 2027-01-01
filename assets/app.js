@@ -269,3 +269,31 @@ draw=function(f,alpha){
 })();
 
 document.querySelectorAll('.gtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.gtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.gpanel').forEach(p=>p.classList.toggle('on',p.id==='g-'+b.dataset.g))});
+
+/* Mini visual previews for template cards and editor chips. */
+(()=>{const P={neon:['#4df3ff','#ff4d8d','#ffd23f','#6df76d'],sunset:['#ff5e5b','#ff9f1c','#ffd23f','#7b2ff7'],ocean:['#00e5ff','#4895ef','#4361ee','#80ffdb'],mono:['#ffffff','#cbd5e1','#94a3b8','#f8fafc']};
+const H=s=>[...s].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7);
+const cols=n=>/sunset|vintage|tiket|poster/.test(n)?P.sunset:/ocean|rail|terang|liberty/.test(n)?P.ocean:/mono/.test(n)?P.mono:P.neon;
+const light=n=>/positron|bright|terang|vintage|tiket|pop|light|liberty/.test(n);
+function mini(name,kind){const n=(name+' '+kind).toLowerCase(),h=H(n),c=cols(n),L=light(n),bg=L?'#e8eef2':'#101a30',bg2=L?'#d7e3ea':'#1b2a4a',ink=L?'#14202b':'#ffffff',mut=L?'#5b6b78':'#9fb3c8',panel=L?'rgba(255,255,255,.92)':'rgba(7,16,30,.88)';
+const pts=[[14,112],[34,86],[28,62],[52,72],[66,42],[88,54],[104,26]].map(([x,y],i)=>[x+((h>>(i*3))%9)-4,y+((h>>(i*2+1))%9)-4]);
+const seg=(a,b)=>'M'+pts.slice(a,b+1).map(p=>p.join(' ')).join(' L');
+const dash=/dash|ticket|tiket/.test(n)?'stroke-dasharray="5 4"':/dots/.test(n)?'stroke-dasharray="0.1 7" stroke-linecap="round"':'';
+const w=/road|ribbon|big/.test(n)?7:/glow|comet/.test(n)?5:4;
+let streets='';for(let i=0;i<6;i++){streets+='<path d="M0 '+(18+i*22)+' L120 '+(8+i*24)+'" stroke="'+ink+'" stroke-opacity=".13" stroke-width="'+(i%2?2:4)+'"/>';streets+='<path d="M'+(12+i*20)+' 0 L'+(4+i*22)+' 150" stroke="'+ink+'" stroke-opacity=".10" stroke-width="2"/>'}
+let blocks='';for(let i=0;i<8;i++){blocks+='<rect x="'+((h>>(i*2))%96)+'" y="'+((h>>(i*3))%118)+'" width="'+(14+(h>>i)%20)+'" height="'+(10+(h>>(i+2))%16)+'" rx="2" fill="'+ink+'" fill-opacity=".07"/>'}
+let deco='<circle cx="96" cy="34" r="17" fill="#2ecc71" fill-opacity=".28"/><path d="M0 128 C34 108 58 138 120 104" stroke="#38bdf8" stroke-opacity=".45" stroke-width="7" fill="none"/>';
+if(/film/.test(n))deco+='<rect width="120" height="16" fill="#000"/><rect y="134" width="120" height="16" fill="#000"/>';
+if(/porthole|orbit|gauge|synth/.test(n))deco+='<circle cx="60" cy="68" r="42" fill="none" stroke="'+c[0]+'" stroke-width="3" stroke-opacity=".8"/><circle cx="60" cy="68" r="30" fill="none" stroke="'+ink+'" stroke-opacity=".25"/>';
+if(/ticket|tiket/.test(n))deco+='<rect x="7" y="7" width="106" height="136" rx="8" fill="none" stroke="'+mut+'" stroke-dasharray="4 4"/>';
+if(/rail/.test(n))deco+='<rect width="34" height="150" fill="'+panel+'"/><rect x="34" width="4" height="150" fill="'+c[0]+'"/>';
+if(/hud|dashboard|klasik/.test(n))deco+='<rect x="8" y="8" width="46" height="22" rx="5" fill="'+panel+'"/><rect x="76" y="8" width="36" height="22" rx="5" fill="'+panel+'"/>';
+const big=/recap|big|poster|dashboard|klasik/.test(n);
+const py=/minimal/.test(n)?8:big?104:112;
+const panelSvg='<rect x="8" y="'+py+'" width="104" height="'+(big?38:30)+'" rx="8" fill="'+panel+'"/><text x="15" y="'+(py+(big?25:20))+'" font-size="'+(big?17:13)+'" font-weight="800" fill="'+ink+'" font-family="system-ui">802 km</text><rect x="74" y="'+(py+9)+'" width="30" height="5" rx="2" fill="'+c[1]+'"/><rect x="74" y="'+(py+18)+'" width="22" height="5" rx="2" fill="'+mut+'"/>';
+const title=/minimal|rail/.test(n)?'':'<rect x="10" y="10" width="52" height="8" rx="4" fill="'+ink+'" fill-opacity=".9"/><rect x="10" y="22" width="34" height="5" rx="2" fill="'+mut+'"/>';
+return '<svg class="mini" viewBox="0 0 120 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g'+h+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+bg2+'"/><stop offset="1" stop-color="'+bg+'"/></linearGradient></defs><rect width="120" height="150" fill="url(#g'+h+')"/>'+blocks+streets+deco+'<path d="'+seg(0,6)+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="'+(w+3)+'" stroke-linecap="round" stroke-linejoin="round"/><path d="'+seg(0,2)+'" fill="none" stroke="'+c[0]+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+dash+'/><path d="'+seg(2,4)+'" fill="none" stroke="'+c[1]+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+dash+'/><path d="'+seg(4,6)+'" fill="none" stroke="'+c[2]+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+dash+'/><circle cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="5" fill="#fff" stroke="'+c[0]+'" stroke-width="3"/><circle cx="'+pts[6][0]+'" cy="'+pts[6][1]+'" r="6" fill="'+c[1]+'" stroke="#fff" stroke-width="2"/>'+title+panelSvg+'</svg>'}
+const put=(b,name,kind)=>{const t=document.createElement('div');t.innerHTML=mini(name,kind);const m=t.firstElementChild,old=b.querySelector('svg');if(old)old.replaceWith(m);else b.prepend(m)};
+document.querySelectorAll('#grid button').forEach(b=>put(b,b.textContent.trim(),'template'));
+document.querySelectorAll('.chips').forEach(box=>{const kind=(box.previousElementSibling&&box.previousElementSibling.id)||'chip';box.querySelectorAll('button').forEach(b=>{if(!b.querySelector('.mini'))put(b,(b.dataset.v||'')+' '+b.textContent.trim(),kind)})});
+})();
