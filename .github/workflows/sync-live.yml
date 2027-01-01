@@ -1,0 +1,91 @@
+name: Sync live TrailReel
+on:
+  push:
+    paths: ['.github/workflows/sync-live.yml']
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Cloudflare live source and split files
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request, pathlib
+          base='https://trailreel.pages.dev/'
+          def get(u):
+              req=urllib.request.Request(u,headers={'User-Agent':'TrailReel source sync','Cache-Control':'no-cache'})
+              return urllib.request.urlopen(req,timeout=30).read().decode('utf-8','replace')
+          html=get(base)
+          print('live bytes',len(html))
+          css_parts=[]
+          def style_repl(m):
+              css_parts.append(m.group(1))
+              return '<link rel="stylesheet" href="assets/style.css">' if len(css_parts)==1 else ''
+          html2=re.sub(r'<style[^>]*>(.*?)</style\s*>',style_repl,html,flags=re.I|re.S)
+          if not css_parts:
+              css_parts=[get(base+'assets/style.css')]
+              if 'assets/style.css' not in html2:
+                  html2=html2.replace('</head>','<link rel="stylesheet" href="assets/style.css"></head>',1)
+          js_parts=[]
+          def script_repl(m):
+              if re.search(r'\bsrc\s*=',m.group(1),re.I):
+                  return m.group(0)
+              js_parts.append(m.group(2))
+              return '<script src="assets/app.js"></script>' if len(js_parts)==1 else ''
+          html2=re.sub(r'<script([^>]*)>(.*?)</script\s*>',script_repl,html2,flags=re.I|re.S)
+          if not js_parts:
+              js_parts=[get(base+'assets/app.js')]
+              if 'assets/app.js' not in html2:
+                  html2=html2.replace('</body>','<script src="assets/app.js"></script></body>',1)
+          css='\n'.join(p.strip() for p in css_parts)+'\n'
+          js='\n'.join(p.strip() for p in js_parts)+'\n'
+          combined=(html2+css+js).lower()
+          checks={
+           'region/city labels': any(k in combined for k in ['city','region','place label','location label','daerah','kota']),
+           'zoom motion blur toggle': 'motion' in combined and 'blur' in combined and 'zoom' in combined,
+           'timeline uploaded popup': 'timeline' in combined and any(k in combined for k in ['uploaded','upload complete','imported','popup','modal','dialog']),
+           'template first editor tab': 'template' in combined,
+           'resolution 720p': '720' in combined,
+           'resolution 1080p': '1080' in combined,
+           'resolution 2K': '1440' in combined or '2k' in combined,
+           'resolution 4K': '2160' in combined or '4k' in combined,
+           'resolution control': 'resolution' in combined,
+           'trakteer': 'trakteer' in combined,
+           'ko-fi': 'ko-fi' in combined,
+          }
+          print(checks)
+          for k,v in checks.items():
+              if not v: raise SystemExit('Missing live feature marker: '+k)
+          html2=re.sub(r'https?://[^\s"\'<>]*github\.io[^\s"\'<>]*',base,html2)
+          pathlib.Path('assets').mkdir(exist_ok=True)
+          pathlib.Path('index.html').write_text(html2,encoding='utf-8')
+          pathlib.Path('assets/style.css').write_text(css,encoding='utf-8')
+          pathlib.Path('assets/app.js').write_text(js,encoding='utf-8')
+          readme=pathlib.Path('README.md').read_text(encoding='utf-8')
+          readme=re.sub(r'https?://[^\s)"\'<>]*github\.io[^\s)"\'<>]*',base,readme)
+          section='''## Latest features\n\n- **Region and city labels** on the map in the exported video, so viewers can follow where each part of the journey happened.\n- **Zoom motion blur toggle** in the Map editor tab.\n- **Timeline uploaded popup** showing details of the imported Timeline file.\n- **Templates as the first editor tab**, with no separate template page.\n- **Export resolution choices**: 720p, 1080p, 2K, and 4K.\n\n'''
+          readme=re.sub(r'## Latest features\n.*?(?=\n## )','',readme,flags=re.S)
+          if '## Preview' in readme:
+              readme=readme.replace('## Preview',section+'## Preview',1)
+          else:
+              readme=readme.rstrip()+'\n\n'+section
+          readme=readme.replace('download a 1080×1920 vertical MP4','download a vertical MP4 at 720p, 1080p, 2K, or 4K')
+          readme=readme.replace('MP4 video (1080×1920)','MP4 video (720p / 1080p / 2K / 4K)')
+          readme=readme.replace('The 1080×1920 MP4 is sized for vertical short-video feeds and stories.','Choose 720p, 1080p, 2K, or 4K; every option is vertical 9:16 for short-video feeds and stories.')
+          readme=re.sub(r'1080×1920 \(vertical 9:16\), ready for short-video feeds and stories\.','720p, 1080p, 2K, or 4K (vertical 9:16), ready for short-video feeds and stories.',readme)
+          if 'trakteer' not in readme[:800].lower() or 'ko-fi' not in readme[:800].lower():
+              raise SystemExit('Donate links are not at the top of README')
+          pathlib.Path('README.md').write_text(readme,encoding='utf-8')
+          print('index/css/js/readme',len(html2),len(css),len(js),len(readme))
+          PY
+      - name: Commit synced source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -q .github/workflows/sync-live.yml
+          git add index.html assets/style.css assets/app.js README.md
+          git diff --cached --stat
+          git commit -m 'Sync source with latest Cloudflare features' -m 'Region/city map labels, Zoom motion blur toggle, Timeline uploaded popup, Templates as first editor tab, and 720p/1080p/2K/4K export resolution.'
+          git push
