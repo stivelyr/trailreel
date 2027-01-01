@@ -15,7 +15,7 @@ jobs:
           a=pathlib.Path('assets/app.js'); js=a.read_text()
           def rep(pat,new,flags=0,count=1):
               global js
-              js2,n=re.subn(pat,new,js,count=count,flags=flags)
+              js2,n=re.subn(pat,lambda m:new,js,count=count,flags=flags)
               print(pat[:40],n)
               js=js2
           # English everywhere
