@@ -60,7 +60,44 @@ A short demo of the Recap / Wrapped style, summarising a journey as a vertical v
 
 ### 1. Get your Timeline file
 
-Export your Timeline as JSON from your maps app/account (for example a Google Maps Timeline export) and save the file somewhere you can reach from your browser. Keep the original file safe — TrailReel only reads it, it never modifies it.
+TrailReel imports a Google Timeline JSON file. Timeline must have been turned on in Google Maps for history to exist, and each phone keeps its own Timeline, so export from the phone that recorded your trips.
+
+#### Option A - Android phone (recommended)
+
+1. Open your phone's **Settings** app (not Google Maps).
+2. Tap **Location**, then **Location services**, then **Timeline**. If you cannot find it, search Settings for "Timeline".
+3. Tap **Export Timeline data**, then **Continue**.
+4. Choose where to save it (for example **Downloads**) and tap **Save**. Wait for the "Export complete" message.
+5. The file is usually named **`Timeline.json`** - this is the file you import into TrailReel.
+
+#### Option B - iPhone or iPad
+
+1. Open the **Google Maps** app and tap your **profile picture** (top right).
+2. Tap **Settings**, then **Location & Privacy** (in some versions: **Personal content**).
+3. Tap **Export Timeline data**.
+4. In the share sheet, tap **Save to Files**, choose a folder (for example iCloud Drive or On My iPhone), and tap **Save**.
+5. The file is named **`location-history.json`** - this is the file you import into TrailReel.
+
+#### Option C - Google Takeout (older history)
+
+Use this for older history still held in your Google account; note Timeline now lives on your phone, so Takeout may not contain recent trips.
+
+1. Go to [takeout.google.com](https://takeout.google.com/) and sign in.
+2. Click **Deselect all**, then tick only **Location History (Timeline)**.
+3. Click **Next step**, keep the defaults (.zip, download link), and click **Create export**. Google emails you a download link when it is ready.
+4. Download and **unzip** the archive.
+5. Open the **`Semantic Location History`** folder, then the year folder, and pick the monthly JSON file for your trip, for example **`2026_JANUARY.json`**. Import that one file into TrailReel (one month per import).
+6. Do **not** import the .zip itself, and do not pick `Records.json` - TrailReel reads the Semantic monthly files, not the raw Records format.
+
+#### Which file do I import?
+
+| Source | File to import |
+| --- | --- |
+| Android export | `Timeline.json` |
+| iPhone/iPad export | `location-history.json` |
+| Google Takeout | `Semantic Location History/<year>/<year>_<MONTH>.json`, e.g. `2026_JANUARY.json` |
+
+Then continue to step 2 below: open TrailReel, tap **Import Timeline**, and choose that JSON file (or drag and drop it onto the page). The file is processed locally on your device.
 
 ### 2. Open TrailReel and import
 
