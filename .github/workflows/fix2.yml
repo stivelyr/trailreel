@@ -1,0 +1,70 @@
+name: fix2
+on:
+  push:
+    paths: ['.github/workflows/fix2.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib, re
+          a=pathlib.Path('assets/app.js'); js=a.read_text()
+          def rep(pat,new,flags=0,count=1):
+              global js
+              js2,n=re.subn(pat,new,js,count=count,flags=flags)
+              print(pat[:40],n)
+              js=js2
+          # English everywhere
+          for old,new in [('Satelit Klasik','Satellite Classic'),('Terang Rail','Light Rail'),('Vintage Tiket','Vintage Ticket'),('TOTAL JARAK','TOTAL DISTANCE'),('hari aktif','active days'),('perjalanan ini','this trip'),('perjalanan','trips'),('Tambahan 5 layout tema (Satelit Klasik, Dark Dashboard, Terang Rail, Neon HUD, Vintage Tiket).','Five extra layout themes (Satellite Classic, Dark Dashboard, Light Rail, Neon HUD, Vintage Ticket).'),('Blok ini murni penambahan: tidak mengubah fitur, template, teks, atau perilaku yang sudah ada.','Additive block: does not change existing features, templates, text, or behaviour.')]:
+              js=js.replace(old,new)
+          # Close/Open stay usable during export so progress can be reopened
+          js=js.replace("button:not(#close)","button:not(#close):not(#open)")
+          js=js.replace("$('open').onclick=()=>{job++;","$('open').onclick=()=>{if(!busy)job++;")
+          # Progress bar updates via say()
+          rep(r"const say=t=>\{.*?\};(?=const busy)", r"const say=t=>{$('s').textContent=t;$('s2').textContent=t;const e=$('exp'),m=String(t).match(/(\d+)%/);if(e&&m)e.value=+m[1]};")
+          # Fast idle: resolve immediately when tiles are ready, short timeout otherwise
+          rep(r"const idle=\(\)=>new Promise\(r=>\{.*?\}\);", r"const idle=()=>new Promise(r=>{if(!map||map.areTilesLoaded&&map.areTilesLoaded())return r();let done=false;const fin=()=>{if(!done){done=true;r()}};map.once('idle',fin);map.once('render',()=>{if(map.areTilesLoaded())fin()});setTimeout(fin,1200);map.triggerRepaint()});")
+          # Auto-fit text: shrink font instead of compressing/overflowing (fixes overlap in all layouts)
+          rep(r"const put=\(s,px,py,sz,col,al='left',wt=700\)=>\{.*?\};", r"const put=(s,px,py,sz,col,al='left',wt=700)=>{s=String(s);const mw=al=='center'?960:al=='right'?Math.max(120,px-48):Math.max(120,W-px-48);let z=sz;x.font=`${wt} ${z}px system-ui`;const w=x.measureText(s).width;if(w>mw)z=Math.max(18,Math.floor(z*mw/w));x.font=`${wt} ${z}px system-ui`;x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,px,py)};")
+          rep(r"const fit2=\(s,px,py,sz,col,al,font='system-ui',wt=800\)=>\{.*?\};", r"const fit2=(s,px,py,sz,col,al,font='system-ui',wt=800)=>{s=String(s);const mw=al=='center'?920:al=='right'?Math.max(120,px-60):Math.max(120,W-px-60);let z=sz;x.font=`${wt} ${z}px ${font}`;const w=x.measureText(s).width;if(w>mw)z=Math.max(18,Math.floor(z*mw/w));x.font=`${wt} ${z}px ${font}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,px,py)};")
+          rep(r"const put2=\(s,px,py,sz,col,al='left',wt=700,sp=0,fam='system-ui'\)=>\{.*?\};", r"const put2=(s,px,py,sz,col,al='left',wt=700,sp=0,fam='system-ui')=>{s=String(s);const mw=al=='center'?960:al=='right'?Math.max(100,px-40):Math.max(100,W-px-40);let z=sz;x.font=`${wt} ${z}px ${fam}`;let w=x.measureText(s).width+sp*s.length;if(w>mw){z=Math.max(16,Math.floor(z*mw/w));x.font=`${wt} ${z}px ${fam}`;w=x.measureText(s).width+sp*s.length}try{x.letterSpacing=sp+'px'}catch(e){}x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,px,py);try{x.letterSpacing='0px'}catch(e){}return w};")
+          # Recap spacing
+          js=js.replace('540-rise','525-rise').replace('fit2(sub,px,640','fit2(sub,px,668')
+          # Decimate projected points closer than 2.5px (same visual quality, faster strokes)
+          js=js.replace("const P=pts.map(([a,b])=>[X(a),Y(b)]);","const P=pts.map(([a,b])=>[X(a),Y(b)]).filter((p,i,arr)=>!i||i==arr.length-1||Math.hypot(p[0]-arr[i-1][0],p[1]-arr[i-1][1])>2.5);")
+          # Playback: draw only after the map has rendered the new camera (trail stays in sync)
+          rep(r"\$\('play'\)\.onclick=.*?const save=", r"""$('play').onclick=()=>{if(!CAM.length||!map)return;const id=++job,fps=+$('fps').value;let to,last=-1;const step=async now=>{if(id!=job)return;to??=now;const f=Math.min(N-1,Math.floor((now-to)*fps/1000));if(f!=last){last=f;move(f);await new Promise(r=>{let d=false;const fin=()=>{if(!d){d=true;r()}};map.once('render',fin);setTimeout(fin,120)});if(id!=job)return;draw(f);$('seek').value=f}if(f<N-1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+          const save=""", flags=re.S)
+          # Seek: same sync
+          rep(r"\$\('seek'\)\.oninput=.*?;", r"$('seek').oninput=()=>{job++;if(!map||busy)return;const f=+$('seek').value;move(f);let d=false;const fin=()=>{if(!d){d=true;draw(f)}};map.once('render',fin);setTimeout(fin,120)};")
+          # Export: skip map jump/redraw when camera unchanged; deeper encoder queue
+          js=js.replace('while(enc.encodeQueueSize>4)','while(enc.encodeQueueSize>10)')
+          rep(r"map\.jumpTo\(view\(CAM\[f\]\)\);if\(!map\.areTilesLoaded\(\)\)await idle\(\);map\.redraw\(\);draw\(f\);", r"{const cam=CAM[f],lc=window._lc;if(!lc||Math.abs(lc[0]-cam[0])>1e-9||Math.abs(lc[1]-cam[1])>1e-9||Math.abs(lc[2]-cam[2])>1e-9||!map.areTilesLoaded()){map.jumpTo(view(cam));if(!map.areTilesLoaded())await idle();map.redraw();window._lc=cam}draw(f)}")
+          # Remember last download + success popup hook; keep URL alive 10 minutes for Download again
+          js=js.replace('a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)','a.click();window._last={blob,ext,url:a.href};if(window._done)window._done(ext);setTimeout(()=>URL.revokeObjectURL(a.href),600000)')
+          if 'Render complete' not in js:
+              js+=r'''
+          /* Render success popup with Download again. */
+          window._done=ext=>{let d=document.getElementById('done');if(!d){d=document.createElement('div');d.id='done';d.innerHTML='<div class="done-card"><h2>Render complete</h2><p>Your file downloaded automatically.</p><p>If the download did not start, tap Download again.</p><a id="again" download>Download again</a><button id="done-close" type="button">Close</button></div>';document.body.append(d);d.querySelector('#done-close').onclick=()=>d.hidden=true;d.onclick=e=>{if(e.target==d)d.hidden=true}}const a=d.querySelector('#again');a.href=window._last.url;a.download='trailreel.'+ext;a.textContent='Download again ('+ext.toUpperCase()+')';d.hidden=false};
+          '''
+          a.write_text(js)
+          q=pathlib.Path('index.html'); h=q.read_text()
+          if 'id=exp' not in h:
+              h=h.replace('<p id=s2></p>','<progress id=exp max=100 value=0 style="width:100%"></progress><p id=s2></p>')
+              q.write_text(h)
+          c=pathlib.Path('assets/style.css'); css=c.read_text()
+          if '#done{' not in css:
+              css+='\n#close,#open{opacity:1!important}#close{background:#334155;color:#fff;cursor:pointer}#done{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}#done[hidden]{display:none}.done-card{background:#111827;color:#fff;border:1px solid #334155;border-radius:20px;padding:28px;max-width:420px;width:100%;text-align:center;font-family:system-ui}.done-card h2{margin:0 0 12px}.done-card a{display:block;margin:18px 0 10px;padding:14px;border-radius:999px;background:#ff4d6d;color:#fff;font-weight:800;text-decoration:none}.done-card button{padding:12px 22px;border-radius:999px;border:1px solid #475569;background:#1f2937;color:#fff;font-weight:700;cursor:pointer;opacity:1}\n'
+              c.write_text(css)
+          PY
+          node --check assets/app.js
+          rm .github/workflows/fix2.yml
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m "Fix text overlap, map/trail sync, export progress, English, render speed, success popup"
+          git push
