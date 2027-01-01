@@ -16,6 +16,19 @@ A contact sheet of TrailReel layouts and themes, including the five newest layou
 
 ![TrailReel layout and theme previews](assets/preview-layouts.jpg)
 
+More TrailReel styles at a glance:
+
+![TrailReel style previews](assets/preview-styles.png)
+
+### Recap / Wrapped preview
+
+A short demo of the Recap / Wrapped style, summarising a journey as a vertical video:
+
+<video controls width="360" src="assets/preview-recap-wrapped.mp4"></video>
+
+[Watch the Recap / Wrapped preview video](assets/preview-recap-wrapped.mp4)
+
+
 ## Contents
 
 - [Features](#features)
@@ -137,6 +150,8 @@ TrailReel is a dependency-free static site with separated source files:
 - `assets/style.css` — layout, themes, and component styling.
 - `assets/app.js` — Timeline parsing, map/route rendering, editor state, and export.
 - `assets/preview-layouts.jpg` — the preview contact sheet embedded in this README.
+- `assets/preview-styles.png` - additional style previews embedded in this README.
+- `assets/preview-recap-wrapped.mp4` - Recap / Wrapped demo video embedded in this README.
 
 The live site is hosted on **Cloudflare Pages**: https://trailreel.pages.dev/
 
