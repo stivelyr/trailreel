@@ -267,3 +267,5 @@ draw=function(f,alpha){
  put2('OpenFreeMap © OpenMapTiles · Data © OpenStreetMap contributors',W/2,1906,20,th.muted,'center',400);
 };
 })();
+
+document.querySelectorAll('.gtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.gtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.gpanel').forEach(p=>p.classList.toggle('on',p.id==='g-'+b.dataset.g))});
