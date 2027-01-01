@@ -10,6 +10,14 @@ TrailReel turns your travel Timeline data into a vertical video (reel) with an a
 
 - **Cloudflare Pages:** https://trailreel.pages.dev/
 
+## Latest features
+
+- **Region and city labels** on the map in the exported video, so viewers can follow where each part of the journey happened.
+- **Zoom motion blur toggle** in the Map editor tab.
+- **Timeline uploaded popup** showing details of the imported Timeline file.
+- **Templates as the first editor tab**, with no separate template page.
+- **Export resolution choices**: 720p, 1080p, 2K, and 4K.
+
 ## Preview
 
 A contact sheet of TrailReel layouts and themes, including the five newest layout/theme additions:
@@ -52,7 +60,7 @@ A short demo of the Recap / Wrapped style, summarising a journey as a vertical v
 - **Layouts & themes** — mix and match layouts, themes/skins, map styles, and colour palettes, including **5 new layouts/themes** (see the preview above).
 - **Time-range selection** — focus the reel on a single trip or stretch of days instead of your whole history.
 - **Fine-grained styling** — title, colours, route-trail appearance, map style, duration, and frame rate (FPS) are all adjustable in the editor.
-- **Video & image export** — download a 1080×1920 vertical MP4, or PNG stills (including map / transparent-background variants where supported).
+- **Video & image export** — download a vertical MP4 at 720p, 1080p, 2K, or 4K, or PNG stills (including map / transparent-background variants where supported).
 - **Private by design** — your Timeline file is processed locally on your device; it is never uploaded to a TrailReel server.
 - **No installation** — TrailReel is a static web app. Open the live link and start.
 
@@ -117,7 +125,7 @@ Open the editor controls and adjust the layout, theme/skin, map style, colours, 
 
 ### 5. Export and share
 
-Tap **Export**, choose a format (see [Exporting](#exporting)), and save the file. The 1080×1920 MP4 is sized for vertical short-video feeds and stories.
+Tap **Export**, choose a format (see [Exporting](#exporting)), and save the file. Choose 720p, 1080p, 2K, or 4K; every option is vertical 9:16 for short-video feeds and stories.
 
 ## Templates, layouts & themes
 
@@ -148,7 +156,7 @@ Layouts control where the map, title, and statistics sit; themes/skins control t
 
 | Format | Best for |
 | --- | --- |
-| **MP4 video (1080×1920)** | Vertical short-video feeds, stories, and messaging apps. |
+| **MP4 video (720p / 1080p / 2K / 4K)** | Vertical short-video feeds, stories, and messaging apps. |
 | **PNG image** | A still frame/poster of your trip to share anywhere. |
 | **PNG variants** | Map / transparent-background versions, where your browser supports them, for compositing into your own edits. |
 
@@ -220,7 +228,7 @@ Large histories and long time ranges mean more points to draw. Narrow the time r
 Video encoding depends on browser support. Try a current browser, or export a PNG still instead.
 
 **What size is the exported video?**
-1080×1920 (vertical 9:16), ready for short-video feeds and stories.
+720p, 1080p, 2K, or 4K (vertical 9:16), ready for short-video feeds and stories.
 
 **Can I restyle a trip without re-importing?**
 Yes — templates, layouts, themes, map styles, colours, title, duration, and FPS can all be changed in the editor after import.
