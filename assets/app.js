@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),W=1080,H=1920,c=$('c'),x=c.getContext('2d');
 const PAL={neon:['#4df3ff','#ff4d8d','#ffd23f','#6dff6d','#b77bff','#ff8a3d'],sunset:['#ff5e5b','#ff9f1c','#ffd23f','#f72585','#b5179e'],ocean:['#00e5ff','#4895ef','#4361ee','#2ec4b6','#80ffdb'],mono:['#ff3b6b']};
 let ALL=[],T=[],CAM=[],map,N=0,total=0,days=0,job=0,busy=false;
-const say=t=>$('s').textContent=$('s2').textContent=t,lock=v=>{busy=v;document.querySelectorAll('select,input,button:not(#close)').forEach(e=>e.disabled=v)};
+const say=t=>$('s').textContent=$('s2').textContent=t,lock=v=>{busy=v;document.querySelectorAll('select,input,button:not(#close):not(#open)').forEach(e=>e.disabled=v)};
 const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(Error('a library failed to load, check your connection'))};document.head.append(e)});
 const LL=s=>{if(!s)return null;if(typeof s=='object'){if(s.latLng)return LL(s.latLng);return s.latitudeE7!=null?[s.latitudeE7/1e7,s.longitudeE7/1e7]:null}const m=String(s).match(/-?\d+(\.\d+)?/g);return m&&m.length>1?[+m[0],+m[1]]:null};
 const dist=(a,b)=>{const r=Math.PI/180,h=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(h))};
@@ -29,8 +29,8 @@ function prepare(){const n=+$('mode').value;let prev=null;
  const all=fit(T),k=1-Math.pow(.05,1/fps);let cam=fit([T[0]]);CAM=[];
  for(let f=0;f<N;f++){const g=f/run,tg=g<1?fit(T.slice(idx(g),idx(Math.min(1,g+.03))+1)):all;cam=cam.map((v,i)=>v+(tg[i]-v)*k);CAM.push(cam)}CAM[N-1]=all}
 const view=([u,v,z])=>({center:[u*360-180,Math.atan(Math.sinh(Math.PI*(1-2*v)))*180/Math.PI],zoom:z-1});
-const idle=()=>new Promise(r=>{const done=()=>{clearTimeout(w);map.off('idle',done);r()},w=setTimeout(done,8000);map.on('idle',done);map.triggerRepaint()});
-const put=(s,px,py,sz,col,al='left',wt=700)=>{x.font=`${wt} ${sz}px system-ui`;x.fillStyle=col;x.textAlign=al;x.fillText(s,px,py,936)};
+const idle=()=>new Promise(r=>{if(!map||map.areTilesLoaded&&map.areTilesLoaded())return r();let done=false;const fin=()=>{if(!done){done=true;r()}};map.once('idle',fin);map.once('render',()=>{if(map.areTilesLoaded())fin()});setTimeout(fin,1200);map.triggerRepaint()});
+const put=(s,px,py,sz,col,al='left',wt=700)=>{s=String(s);const mw=al=='center'?960:al=='right'?Math.max(120,px-48):Math.max(120,W-px-48);let z=sz;x.font=`${wt} ${z}px system-ui`;const w=x.measureText(s).width;if(w>mw)z=Math.max(18,Math.floor(z*mw/w));x.font=`${wt} ${z}px system-ui`;x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,px,py)};
 function trail(P,col,live,age,f,light){const k=$('trail').value,path=(dx=0,dy=0,j=0)=>{x.beginPath();P.forEach(([a,b],i)=>{const n=j?Math.sin(i*12.9+j)*j:0;i?x.lineTo(a+dx+n,b+dy-n):x.moveTo(a+dx+n,b+dy-n)})},st=(w,al=1,c=col)=>{x.lineWidth=w;x.globalAlpha=al;x.strokeStyle=c;x.stroke()};
  x.lineCap=x.lineJoin='round';path();
  if(k=='glow'){x.globalCompositeOperation=light?'source-over':'lighter';for(const[w,a]of live?[[24,.25],[10,.7],[4,1]]:[[10,.12],[3,.8]])st(w,a)}
@@ -60,7 +60,7 @@ function recap(f,alpha){const p=Math.min(SL-1e-6,f/(N-1)*SL),i=f>=N-1?SL-1:Math.
   else{rect(0,0,W,H,'#f1ede2');line(60,170,1020,170,10,'#17130f');line(60,190,1020,190,3,'#17130f');fit2('THE TRAVEL TIMES',540,140,84,'#17130f','center','Georgia,serif');line(60,1760,1020,1760,3,'#17130f')}}
  for(let k=0;k<SL;k++)rect(70+k*136,60,124,8,k<=i?(sk=='news'?'#c0261c':'#fff'):'#8886',4);
  const mid=['synth','orbit','ticket'].includes(sk),px=mid?540:100,al=mid?'center':'left',font=sk=='news'?'Georgia,serif':sk=='ticket'?'ui-monospace,monospace':'system-ui',rise=(1-e)*80;
- fit2(kick,px,330+rise,52,ink,al,font,840);fit2(big,px,540+rise,typeof big=='string'&&big.length>6?150:220,ac,al,font,860);fit2(sub,px,640+rise,40,ink,al,font,840);
+ fit2(kick,px,330+rise,52,ink,al,font,840);fit2(big,px,540+rise,typeof big=='string'&&big.length>6?150:220,ac,al,font,860);fit2(sub,px,668+rise,40,ink,al,font,840);
  const grow=Math.min(1,r*1.6);
  if(viz=='all'){const q=f>=N-1?1:Math.min(1,r*1.4),y0=sk=='ticket'?1330:1640,y1=sk=='ticket'?780:760,ty=y0+(y1-y0)*q,X=380;
   line(X,y0,X,y1,6,'#8884');trail([[X,y0],[X,ty]],ac,true,0,f,!dark);
@@ -84,7 +84,7 @@ function draw(f,alpha){if($('layout').value=='recap')return recap(f,alpha);const
  for(let i=0;i<=cur;i++){const t=T[i],live=g<1&&i==cur,h=live?Math.max(0,(g-t.s)/(t.e-t.s)):1,m=(t.q.length-1)*h,n=Math.floor(m),pts=t.q.slice(0,n+1);
   if(n<t.q.length-1){const a=t.q[n],b=t.q[n+1];pts.push([a[0]+(b[0]-a[0])*(m-n),a[1]+(b[1]-a[1])*(m-n)])}
   if(live){km=t.b+t.k*h;head=pts.at(-1)}
-  const P=pts.map(([a,b])=>[X(a),Y(b)]);trail(P,cols[i%cols.length],live,cur-i,f,light);if(live)head=P}
+  const P=pts.map(([a,b])=>[X(a),Y(b)]).filter((p,i,arr)=>!i||i==arr.length-1||Math.hypot(p[0]-arr[i-1][0],p[1]-arr[i-1][1])>2.5);trail(P,cols[i%cols.length],live,cur-i,f,light);if(live)head=P}
  x.globalCompositeOperation='source-over';if(head)marker(head,ink,f);
  const num=Math.round(km).toLocaleString('en-US')+' km',a=T[g<1?cur:0].d,z2=T.at(-1).d,when=g<1||a==z2?a:a+' — '+z2,info=(g<1?cur+1:T.length)+(T.length==1?' trip · ':' trips · ')+days+(days==1?' day':' days'),title=$('title').value,col=cols[cur%cols.length];
  const panel=(py,h,r=48,px=48)=>{x.fillStyle=`rgba(${bg},.85)`;x.beginPath();x.roundRect(px,py,W-2*px,h,r);x.fill()};
@@ -116,16 +116,16 @@ $('file').onchange=async()=>{const f=$('file').files[0];if(!f||busy)return;job++
  lock(false);$('file').value=''};
 $('next').onclick=()=>{clearInterval(slides);document.body.dataset.screen='tpl'};$('again').onclick=()=>document.body.dataset.screen='home';
 for(const id of['mode','key','title','skin','trail','layout','style','pal','dur','fps'])$(id).onchange=()=>guard(async()=>{if(id=='mode')keys();await refresh()});
-$('play').onclick=()=>{if(!CAM.length||!map)return;const id=++job,fps=+$('fps').value;let t0;requestAnimationFrame(function step(now){if(id!=job)return;t0??=now;const f=Math.min(N-1,Math.floor((now-t0)*fps/1000));move(f);draw(f);$('seek').value=f;if(f<N-1)requestAnimationFrame(step)})};
-const save=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trailreel.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('play').onclick=()=>{if(!CAM.length||!map)return;const id=++job,fps=+$('fps').value;let to,last=-1;const step=async now=>{if(id!=job)return;to??=now;const f=Math.min(N-1,Math.floor((now-to)*fps/1000));if(f!=last){last=f;move(f);await new Promise(r=>{let d=false;const fin=()=>{if(!d){d=true;r()}};map.once('render',fin);setTimeout(fin,120)});if(id!=job)return;draw(f);$('seek').value=f}if(f<N-1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const save=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trailreel.'+ext;a.click();window._last={blob,ext,url:a.href};if(window._done)window._done(ext);setTimeout(()=>URL.revokeObjectURL(a.href),600000)};
 async function video(){const fps=+$('fps').value;if(!window.VideoEncoder)throw Error('video export needs a recent version of Chrome');
  if(!window.Mp4Muxer)await script('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js');
  const cfg={codec:'avc1.64002a',width:W,height:H,bitrate:12e6,framerate:fps};if(!(await VideoEncoder.isConfigSupported(cfg)).supported)throw Error('this device cannot encode 1080×1920 video');
  const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});let err;
  const enc=new VideoEncoder({output:(a,m)=>mux.addVideoChunk(a,m),error:e=>err=e});enc.configure(cfg);
- for(let f=0;f<N;f++){if(err)throw err;map.jumpTo(view(CAM[f]));if(!map.areTilesLoaded())await idle();map.redraw();draw(f);
+ for(let f=0;f<N;f++){if(err)throw err;{const cam=CAM[f],lc=window._lc;if(!lc||Math.abs(lc[0]-cam[0])>1e-9||Math.abs(lc[1]-cam[1])>1e-9||Math.abs(lc[2]-cam[2])>1e-9||!map.areTilesLoaded()){map.jumpTo(view(cam));if(!map.areTilesLoaded())await idle();map.redraw();window._lc=cam}draw(f)}
   const v=new VideoFrame(c,{timestamp:Math.round(f*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(v,{keyFrame:f%(fps*2)==0});v.close();
-  while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,5));if(f%10==0){say('Rendering video '+Math.round(f/N*100)+'%');await new Promise(r=>setTimeout(r))}}
+  while(enc.encodeQueueSize>10)await new Promise(r=>setTimeout(r,5));if(f%10==0){say('Rendering video '+Math.round(f/N*100)+'%');await new Promise(r=>setTimeout(r))}}
  await enc.flush();if(err)throw err;mux.finalize();save(new Blob([mux.target.buffer],{type:'video/mp4'}),'mp4');say('Video saved')}
 for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>guard(async()=>{if(!CAM.length||!map)throw Error('import a file first');const k=b.dataset.x;if(k=='mp4')return video();
  map.jumpTo(view(CAM[N-1]));await idle();map.redraw();draw(N-1,k=='alpha');const blob=await new Promise(r=>c.toBlob(r,k=='jpg'?'image/jpeg':'image/png',.93));save(blob,k=='jpg'?'jpg':'png');say('Image saved')});
@@ -139,20 +139,20 @@ for(const[name,l,m,pl,sk='pop',tr='glow']of[['Neon Night','card','dark','neon'],
  b.innerHTML=`<svg viewBox="0 0 100 100" style="background:${bg};border-radius:8px"><path stroke="${PAL[pl][0]}" d="M8 80 C35 75 25 30 55 38 S75 70 92 18"/><path stroke="${PAL[pl][1]||PAL[pl][0]}" d="M12 25 Q50 20 55 60 T90 82"/></svg>${name}`;
  b.onclick=()=>guard(async()=>{for(const[id,v]of[['layout',l],['style',m],['pal',pl],['skin',sk],['trail',tr]]){$(id).value=v;$(id).nextElementSibling.querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.v==v))}show('edit');await refresh()});$('grid').append(b)}
 const tabs=[...document.querySelectorAll('nav button')];tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((t,j)=>t.setAttribute('aria-selected',i==j));document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',i==j))});
-$('back').onclick=()=>{job++;show('tpl')};$('open').onclick=()=>{job++;$('sheet').hidden=false};$('close').onclick=()=>$('sheet').hidden=true;
-$('seek').oninput=()=>{job++;if(!map||busy)return;const f=+$('seek').value;move(f);draw(f)};
+$('back').onclick=()=>{job++;show('tpl')};$('open').onclick=()=>{if(!busy)job++;$('sheet').hidden=false};$('close').onclick=()=>$('sheet').hidden=true;
+$('seek').oninput=()=>{job++;if(!map||busy)return;const f=+$('seek').value;move(f);let d=false;const fin=()=>{if(!d){d=true;draw(f)}};map.once('render',fin);setTimeout(fin,120)};
 
 ;
 
-/* Tambahan 5 layout tema (Satelit Klasik, Dark Dashboard, Terang Rail, Neon HUD, Vintage Tiket).
-   Blok ini murni penambahan: tidak mengubah fitur, template, teks, atau perilaku yang sudah ada. */
+/* Tambahan 5 layout tema (Satellite Classic, Dark Dashboard, Light Rail, Neon HUD, Vintage Ticket).
+   Additive block: does not change existing features, templates, text, or behaviour. */
 (function(){
 const L5={
- 'satelit-klasik':{nama:'Satelit Klasik',layout:'klasik',style:'dark',pal:'neon',panel:'rgba(7,16,30,.85)',text:'#fff',muted:'#9fb3c8',sub:'#cfdbe8',pill:'rgba(255,255,255,.11)',track:'rgba(255,255,255,.13)',grad:'#02060f',cols:['#4df3ff','#ff4d8d','#ffd23f','#6dff6d','#b77bff','#ff8a3d','#5c8dff','#ff5252']},
+ 'satelit-klasik':{nama:'Satellite Classic',layout:'klasik',style:'dark',pal:'neon',panel:'rgba(7,16,30,.85)',text:'#fff',muted:'#9fb3c8',sub:'#cfdbe8',pill:'rgba(255,255,255,.11)',track:'rgba(255,255,255,.13)',grad:'#02060f',cols:['#4df3ff','#ff4d8d','#ffd23f','#6dff6d','#b77bff','#ff8a3d','#5c8dff','#ff5252']},
  'dark-dashboard':{nama:'Dark Dashboard',layout:'dashboard',style:'dark',pal:'neon',panel:'rgba(10,12,16,.88)',text:'#fff',muted:'#9aa3ad',sub:'#c8d0d8',pill:'rgba(255,255,255,.11)',track:'rgba(255,255,255,.13)',grad:'#050507',cols:['#4df3ff','#ff4d8d','#ffd23f','#6dff6d','#b77bff','#ff8a3d','#5c8dff','#ff5252']},
- 'terang-rail':{nama:'Terang Rail',layout:'rail',style:'positron',pal:'ocean',panel:'rgba(255,255,255,.92)',text:'#14202b',muted:'#5b6b78',sub:'#3d4f5e',pill:'rgba(20,32,43,.08)',track:'rgba(20,32,43,.12)',grad:'#f4f7f9',cols:['#0077b6','#d9046c','#d99a00','#1a936f','#7b2cbf','#e85d04','#4361ee','#d00000']},
+ 'terang-rail':{nama:'Light Rail',layout:'rail',style:'positron',pal:'ocean',panel:'rgba(255,255,255,.92)',text:'#14202b',muted:'#5b6b78',sub:'#3d4f5e',pill:'rgba(20,32,43,.08)',track:'rgba(20,32,43,.12)',grad:'#f4f7f9',cols:['#0077b6','#d9046c','#d99a00','#1a936f','#7b2cbf','#e85d04','#4361ee','#d00000']},
  'neon-hud':{nama:'Neon HUD',layout:'hud',style:'dark',pal:'neon',panel:'rgba(12,2,32,.88)',text:'#fff',muted:'#b8a6ff',sub:'#e2d9ff',pill:'rgba(183,123,255,.18)',track:'rgba(183,123,255,.2)',grad:'#070213',cols:['#00f5ff','#ff2ea6','#ffe600','#39ff6a','#b44dff','#ff7a00','#4d7cff','#ff3355']},
- 'vintage-tiket':{nama:'Vintage Tiket',layout:'tiket',style:'positron|sepia(.85) contrast(1.1)',pal:'sunset',panel:'rgba(250,243,227,.94)',text:'#3d2c1e',muted:'#7a6752',sub:'#5a4632',pill:'rgba(61,44,30,.08)',track:'rgba(61,44,30,.12)',grad:'#efe3c8',bg:'#e8dcc3',cols:['#a63d2f','#c97b2d','#7d8c3c','#3f6d5a','#5b4a8a','#b5526a','#33658a','#8a3324']}};
+ 'vintage-tiket':{nama:'Vintage Ticket',layout:'tiket',style:'positron|sepia(.85) contrast(1.1)',pal:'sunset',panel:'rgba(250,243,227,.94)',text:'#3d2c1e',muted:'#7a6752',sub:'#5a4632',pill:'rgba(61,44,30,.08)',track:'rgba(61,44,30,.12)',grad:'#efe3c8',bg:'#e8dcc3',cols:['#a63d2f','#c97b2d','#7d8c3c','#3f6d5a','#5b4a8a','#b5526a','#33658a','#8a3324']}};
 const st=document.createElement('style');
 st.textContent="[data-v=satelit-klasik]{--sw:linear-gradient(#0b1a2e 55%,#07101e 55%)}[data-v=dark-dashboard]{--sw:linear-gradient(#0a0c10 35%,#223049 35%)}[data-v=terang-rail]{--sw:linear-gradient(90deg,#fff 30%,#dfe3e6 30%)}[data-v=neon-hud]{--sw:linear-gradient(90deg,#070213,#4d00a0)}[data-v=vintage-tiket]{--sw:linear-gradient(#e8dcc3 70%,#faf3e3 70%)}";
 document.head.append(st);
@@ -180,16 +180,16 @@ draw=function(f,alpha){
  for(let i=0;i<=cur;i++){const t=T[i],live=g<1&&i==cur,h=live?Math.max(0,(g-t.s)/(t.e-t.s)):1,m=(t.q.length-1)*h,n=Math.floor(m),pts=t.q.slice(0,n+1);
   if(n<t.q.length-1){const a=t.q[n],b=t.q[n+1];pts.push([a[0]+(b[0]-a[0])*(m-n),a[1]+(b[1]-a[1])*(m-n)])}
   if(live)km=t.b+t.k*h;
-  const P=pts.map(([a,b])=>[X(a),Y(b)]);trail(P,th.cols[i%8],live,cur-i,f,light);if(live)head=P}
+  const P=pts.map(([a,b])=>[X(a),Y(b)]).filter((p,i,arr)=>!i||i==arr.length-1||Math.hypot(p[0]-arr[i-1][0],p[1]-arr[i-1][1])>2.5);trail(P,th.cols[i%8],live,cur-i,f,light);if(live)head=P}
  x.globalCompositeOperation='source-over';if(head)marker(head,ink,f);
  const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
  const nf=n=>Math.round(n).toLocaleString('en-US'),num=nf(km),acc=th.cols[cur%8];
  const title=$('title').value,year=T[0].d.slice(0,4)==T.at(-1).d.slice(0,4)?T[0].d.slice(0,4):T[0].d.slice(0,4)+'–'+T.at(-1).d.slice(0,4);
  const tripTxt=(end?T.length:cur+1)+' / '+T.length+' trip';
- const label=end?'TOTAL JARAK':T[cur].d,sub=end?days+' hari aktif · '+T.length+' perjalanan':'+'+T[cur].k.toFixed(1)+' km perjalanan ini';
+ const label=end?'TOTAL DISTANCE':T[cur].d,sub=end?days+' active days · '+T.length+' trips':'+'+T[cur].k.toFixed(1)+' km this trip';
  const mmap=new Map();T.forEach((t,i)=>{const k=t.d.slice(0,7);if(!mmap.has(k))mmap.set(k,{full:0,got:0});const o=mmap.get(k);o.full+=t.k;o.got+=end||i<cur?t.k:i==cur?km-t.b:0});
  const ms=[...mmap.entries()],max=Math.max(...ms.map(m=>m[1].full),1);
- const put2=(s,px,py,sz,col,al='left',wt=700,sp=0,fam='system-ui')=>{x.font=`${wt} ${sz}px ${fam}`;try{x.letterSpacing=sp+'px'}catch(e){}x.fillStyle=col;x.textAlign=al;x.fillText(s,px,py,960);try{x.letterSpacing='0px'}catch(e){}return x.measureText(s).width};
+ const put2=(s,px,py,sz,col,al='left',wt=700,sp=0,fam='system-ui')=>{s=String(s);const mw=al=='center'?960:al=='right'?Math.max(100,px-40):Math.max(100,W-px-40);let z=sz;x.font=`${wt} ${z}px ${fam}`;let w=x.measureText(s).width+sp*s.length;if(w>mw){z=Math.max(16,Math.floor(z*mw/w));x.font=`${wt} ${z}px ${fam}`;w=x.measureText(s).width+sp*s.length}try{x.letterSpacing=sp+'px'}catch(e){}x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,px,py);try{x.letterSpacing='0px'}catch(e){}return w};
  const bx=(px,py,w,hh,r,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(px,py,w,hh,r);x.fill()};
  const ln=(x1,y1,x2,y2,col,w=4)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
  const COND="'Arial Narrow','Roboto Condensed',system-ui",MONO="ui-monospace,Menlo,Consolas,monospace",SERIF="Georgia,'Times New Roman',serif",LIGHT="'Helvetica Neue',system-ui";
@@ -228,8 +228,8 @@ draw=function(f,alpha){
   put2(num,108,428,92,ink,'left',300,-2,LIGHT);
   put2('km',112,492,40,acc,'left',600,0,LIGHT);
   bx(108,536,224,62,31,th.pill);put2(tripTxt,220,577,27,ink,'center',600,0,LIGHT);
-  put2(end?days+' hari aktif':'+'+T[cur].k.toFixed(1)+' km',112,668,30,th.sub,'left',500,0,LIGHT);
-  put2(end?T.length+' perjalanan':'perjalanan ini',112,714,30,th.sub,'left',500,0,LIGHT);
+  put2(end?days+' active days':'+'+T[cur].k.toFixed(1)+' km',112,668,30,th.sub,'left',500,0,LIGHT);
+  put2(end?T.length+' trips':'this trip',112,714,30,th.sub,'left',500,0,LIGHT);
   const step=Math.min(150,980/Math.max(ms.length,1));
   ms.forEach(([k,o],j)=>{const py=806+j*step;put2(mlabel(k),112,py,26,th.muted,'left',600,3,LIGHT);
    put2(nf(o.got)+' km',316,py,26,ink,'right',600,0,LIGHT);
@@ -297,3 +297,6 @@ const put=(b,name,kind)=>{const t=document.createElement('div');t.innerHTML=mini
 document.querySelectorAll('#grid button').forEach(b=>put(b,b.textContent.trim(),'template'));
 document.querySelectorAll('.chips').forEach(box=>{const kind=(box.previousElementSibling&&box.previousElementSibling.id)||'chip';box.querySelectorAll('button').forEach(b=>{if(!b.querySelector('.mini'))put(b,(b.dataset.v||'')+' '+b.textContent.trim(),kind)})});
 })();
+
+/* Render success popup with Download again. */
+window._done=ext=>{let d=document.getElementById('done');if(!d){d=document.createElement('div');d.id='done';d.innerHTML='<div class="done-card"><h2>Render complete</h2><p>Your file downloaded automatically.</p><p>If the download did not start, tap Download again.</p><a id="again" download>Download again</a><button id="done-close" type="button">Close</button></div>';document.body.append(d);d.querySelector('#done-close').onclick=()=>d.hidden=true;d.onclick=e=>{if(e.target==d)d.hidden=true}}const a=d.querySelector('#again');a.href=window._last.url;a.download='trailreel.'+ext;a.textContent='Download again ('+ext.toUpperCase()+')';d.hidden=false};
